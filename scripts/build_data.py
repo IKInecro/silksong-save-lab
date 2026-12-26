@@ -134,6 +134,21 @@ def build_map(raw: Path, out: Path) -> None:
 
     cfg = page["mapConfig"]
     tiles = page["mapConfig"]["tile_sets"][0]
+    # Only the tiles that were actually bundled are listed, so the client can
+    # skip requests for MapGenie's missing edge tiles (they would 404).
+    tiles_dir = out.parent.parent / "public" / "tiles"
+    available_tiles: list[str] = []
+    if tiles_dir.is_dir():
+        for zdir in tiles_dir.iterdir():
+            if not zdir.is_dir() or not zdir.name.isdigit():
+                continue
+            for ydir in zdir.iterdir():
+                if not ydir.is_dir() or not ydir.name.isdigit():
+                    continue
+                for f in ydir.iterdir():
+                    if f.suffix == ".jpg" and f.stem.isdigit():
+                        available_tiles.append(f"{zdir.name}/{ydir.name}/{f.stem}")
+    available_tiles.sort(key=lambda s: tuple(int(p) for p in s.split("/")))
     tmap = {
         "source": "MapGenie (mapgenie.io/hollow-knight-silksong/maps/pharloom) — marker, region, tile & icon data",
         "attribution": {
@@ -145,6 +160,7 @@ def build_map(raw: Path, out: Path) -> None:
             "minZoom": 8,
             "maxZoom": 14,
             "pattern": "tiles/{z}/{y}/{x}.jpg",
+            "available": available_tiles,
         },
         "groups": groups,
         "categories": categories,

@@ -98,7 +98,7 @@ export interface MapData {
   source: string;
   attribution: { label: string; url: string };
   initialView: { lat: number; lng: number; zoom: number };
-  tiles: { minZoom: number; maxZoom: number; pattern: string };
+  tiles: { minZoom: number; maxZoom: number; pattern: string; available?: string[] };
   groups: MapGroup[];
   categories: MapCategory[];
   regions: MapRegion[];

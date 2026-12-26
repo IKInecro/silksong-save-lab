@@ -57,6 +57,11 @@ const markerBounds = (() => {
 })();
 
 const ATLAS_URL = `${import.meta.env.BASE_URL}mapgenie/atlas.png`;
+// MapGenie's tile pyramid has gaps around the edges of the map art. Requesting
+// those tiles would only produce 404s, so serve a transparent pixel instead.
+const AVAILABLE_TILES = new Set(MAP_DATA.tiles.available ?? []);
+const BLANK_TILE =
+  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 const ATLAS_CSS_WIDTH = 513;
 const ATLAS_CSS_HEIGHT = 516;
 
@@ -126,6 +131,9 @@ export function MapView({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
       className: 'ssl-tile',
     });
     layer.getTileUrl = (coords: L.Coords) => {
+      if (AVAILABLE_TILES.size > 0 && !AVAILABLE_TILES.has(`${coords.z}/${coords.y}/${coords.x}`)) {
+        return BLANK_TILE;
+      }
       const path = tiles.pattern
         .replace('{z}', String(coords.z))
         .replace('{y}', String(coords.y))
