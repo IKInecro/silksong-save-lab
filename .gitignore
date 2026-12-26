@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.vite/
+*.local
+.DS_Store
+# Never commit real saves or decrypted save dumps
+*.dat
+!public/demo/demo-save.dat
+!tests/fixtures/*.dat
+/tmp/
+playwright-report/
+test-results/
