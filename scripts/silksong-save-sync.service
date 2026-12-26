@@ -1,0 +1,16 @@
+[Unit]
+Description=Silksong Save Lab folder sync (Downloads *.edited.dat -> real save, real save -> SaveLabSync)
+Documentation=file://%h/Projects/silksong-save-lab/scripts/save-sync.mjs
+After=graphical-session.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Projects/silksong-save-lab
+ExecStart=/usr/bin/node %h/Projects/silksong-save-lab/scripts/save-sync.mjs
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/%U/bus
+Restart=on-failure
+RestartSec=2
+Nice=5
+
+[Install]
+WantedBy=default.target
